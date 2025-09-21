@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Node/Frontend
+node_modules/
+dist/
+build/
+
+# Data/Models/Media
+*.csv
+*.tsv
+*.xlsx
+*.json
+*.zip
+*.tar.gz
+*.h5
+*.pkl
+*.db
+*.sqlite
+*.mp4
+*.avi
+*.pdf
+
+# Logs
+*.log

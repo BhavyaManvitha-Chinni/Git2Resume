@@ -1,0 +1,7 @@
+streamlit
+requests
+torch
+sentence-transformers
+transformers
+huggingface-hub
+keybert
