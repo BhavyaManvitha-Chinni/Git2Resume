@@ -231,8 +231,8 @@ BULLETS:
 
     return summary, cleaned[:3]
 
-st.markdown("<h1 style='text-align: center;'>🚀 GitHub → Resume Assistant</h1>", unsafe_allow_html=True)
-st.markdown("Paste a Job Description and your GitHub username — the app will generate recruiter-grade bullets dynamically.")
+st.markdown("<h1 style='text-align: center;'>🚀 Git2Resume</h1>", unsafe_allow_html=True)
+st.markdown(<p style='text-align: center;'>""Paste a Job Description and your GitHub username — the app will generate recruiter-grade bullets dynamically.")
 
 username = st.text_input("GitHub username", placeholder="your-github-username")
 jd_text = st.text_area("Paste the Job Description (JD) here", height=260)
@@ -275,4 +275,5 @@ if fetch_button:
 
 st.markdown("---")
 st.caption("⚡ Powered by Sentence-BERT  • ATS-optimized, code-aware resume bullets")
+
 
