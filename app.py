@@ -4,23 +4,14 @@ import re
 import logging
 from typing import List, Dict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-
 import requests
 import streamlit as st
 from sentence_transformers import SentenceTransformer, util
 from keybert import KeyBERT
-
-# ---------------------------
-# Logging & Config
-# ---------------------------
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("gh-resume-assistant")
 
-st.set_page_config(page_title="GitHub → Resume Assistant (OpenRouter)", page_icon="🚀", layout="wide")
-
-# ---------------------------
-# Theme
-# ---------------------------
+st.set_page_config(page_title="Git2Resume", page_icon="🚀", layout="wide")
 LIGHT_CSS = """
 :root{ --bg:#FFFFFF; --card:#F7F7F8; --text:#0B1724; --muted:#4B5563; --accent:#0b5fff; }
 body, .stApp { background-color: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -31,7 +22,6 @@ DARK_CSS = """
 body, .stApp { background-color: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, sans-serif; }
 .stSidebar { background-color: #0B1220; }
 """
-
 with st.sidebar:
     st.header("⚙️ Settings")
     theme_choice = st.radio("Theme", ["Light", "Dark"], index=0)
@@ -44,21 +34,12 @@ with st.sidebar:
     show_summary = st.checkbox("Show functionality summary", value=True)
 
 st.markdown(f"<style>{LIGHT_CSS if theme_choice=='Light' else DARK_CSS}</style>", unsafe_allow_html=True)
-
-# ---------------------------
-# GitHub Config
-# ---------------------------
 GITHUB_TOKEN = github_token_input.strip() or os.environ.get("GITHUB_TOKEN", "").strip()
 HEADERS = {"User-Agent": "gh-resume-assistant/3.0"}
 if GITHUB_TOKEN:
     HEADERS["Authorization"] = f"token {GITHUB_TOKEN}"
-
-# ---------------------------
-# OpenRouter Config
-# ---------------------------
 OPENROUTER_API_KEY = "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"
 OPENROUTER_MODEL = "openai/gpt-3.5-turbo"
-
 def call_openrouter(prompt: str) -> str:
     headers = {
         "Authorization": f"Bearer {OPENROUTER_API_KEY}",
@@ -80,10 +61,6 @@ def call_openrouter(prompt: str) -> str:
     except Exception as e:
         logger.warning(f"OpenRouter request failed: {e}")
         return ""
-
-# ---------------------------
-# Models
-# ---------------------------
 @st.cache_resource
 def load_embedding_model():
     return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
@@ -97,10 +74,6 @@ def load_kw_model():
 
 embedder = load_embedding_model()
 kw_model = load_kw_model()
-
-# ---------------------------
-# GitHub Helpers
-# ---------------------------
 def safe_get(url: str, headers: Dict = None, timeout: int = 20):
     try:
         return requests.get(url, headers=headers, timeout=timeout)
@@ -168,9 +141,6 @@ def build_repo_docs(repos_json: List[Dict], max_workers: int = 3, max_files: int
                 continue
     return results
 
-# ---------------------------
-# Similarity
-# ---------------------------
 def compute_similarity(jd_text: str, repo_docs: List[Dict], embedder) -> List[float]:
     corpus = [jd_text.strip().lower()] + [
         (r.get("code_text","") + " " + r.get("description","")).lower() for r in repo_docs
@@ -178,9 +148,7 @@ def compute_similarity(jd_text: str, repo_docs: List[Dict], embedder) -> List[fl
     embeddings = embedder.encode(corpus, convert_to_tensor=True)
     return util.cos_sim(embeddings[0:1], embeddings[1:])[0].tolist()
 
-# ---------------------------
-# Summary + Bullet Generator (refined)
-# ---------------------------
+
 def generate_summary_and_bullets(name: str, code_text: str, description: str, jd_text: str) -> (str, List[str]):
     prompt = f"""
 You are an expert resume writer and software analyst.
@@ -263,11 +231,8 @@ BULLETS:
 
     return summary, cleaned[:3]
 
-# ---------------------------
-# UI Layout
-# ---------------------------
-st.title("🚀 GitHub → Resume Assistant (OpenRouter)")
-st.markdown("Paste a Job Description and your GitHub username — the app will generate recruiter-grade bullets dynamically using OpenRouter.")
+st.markdown("<h1 style='text-align: center;'>🚀 GitHub → Resume Assistant</h1>", unsafe_allow_html=True)
+st.markdown("Paste a Job Description and your GitHub username — the app will generate recruiter-grade bullets dynamically.")
 
 username = st.text_input("GitHub username", placeholder="your-github-username")
 jd_text = st.text_area("Paste the Job Description (JD) here", height=260)
@@ -309,4 +274,5 @@ if fetch_button:
         st.download_button(f"⬇️ Download bullets ({meta['name']})", "\n".join([f"- {x}" for x in bullets]), file_name=f"{meta['name']}_bullets.txt")
 
 st.markdown("---")
-st.caption("⚡ Powered by Sentence-BERT + OpenRouter • ATS-optimized, code-aware resume bullets")
+st.caption("⚡ Powered by Sentence-BERT  • ATS-optimized, code-aware resume bullets")
+
